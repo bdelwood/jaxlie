@@ -59,7 +59,7 @@ class MatrixLieGroup(abc.ABC):
             assert self.space_dim == other.space_dim
             return self.multiply(other=other)
         else:
-            assert False, f"Invalid argument type for `@` operator: {type(other)}"
+            return NotImplemented
 
     # Factory.
 

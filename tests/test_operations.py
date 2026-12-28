@@ -3,6 +3,7 @@
 from typing import Tuple, Type
 
 import numpy as onp
+import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from jax import numpy as jnp
@@ -149,3 +150,20 @@ def test_multiply(Group: Type[jaxlie.MatrixLieGroup], batch_axes: Tuple[int, ...
         ),
     )
     assert_transforms_close(T_w_b @ T_b_a, Group.multiply(T_w_b, T_b_a))
+
+
+@general_group_test
+def test_matmul_not_implemented_fallback(
+    Group: Type[jaxlie.MatrixLieGroup], batch_axes: Tuple[int, ...]
+):
+    """Check that `@` returns NotImplemented for unknown RHS types, enabling __rmatmul__."""
+
+    class CustomTarget:
+        def __rmatmul__(self, other: jaxlie.MatrixLieGroup):
+            return ("rmatmul", other)
+
+    transform = sample_transform(Group, batch_axes)
+    target = CustomTarget()
+    assert transform @ target == ("rmatmul", transform)
+    with pytest.raises(TypeError):
+        _ = transform @ object()
